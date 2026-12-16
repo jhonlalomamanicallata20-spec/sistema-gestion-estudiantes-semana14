@@ -1,0 +1,609 @@
+
+/* ============================================
+   SISTEMA DE GESTIÓN DE ESTUDIANTES
+   SEMANA 13 - DISEÑO PROFESIONAL CSS3
+============================================ */
+
+/* Importamos la fuente Inter desde Google Fonts
+   para mejorar la apariencia y legibilidad. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+
+/* ============================================
+   VARIABLES CSS
+============================================ */
+
+/* Definimos los colores principales en variables
+   para reutilizarlos en todo el sistema. */
+:root {
+    --primario: #2563eb;
+    --oscuro: #0f172a;
+    --secundario: #64748b;
+    --fondo: #f1f5f9;
+    --blanco: #ffffff;
+    --borde: #e2e8f0;
+    --exito: #059669;
+    --peligro: #dc2626;
+}
+
+
+/* ============================================
+   CONFIGURACIÓN GENERAL
+============================================ */
+
+/* Incluye los bordes y espacios internos
+   en el cálculo del tamaño de los elementos. */
+* {
+    box-sizing: border-box;
+}
+
+/* Permite un desplazamiento suave en la página. */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Establecemos la fuente, fondo y distribución general. */
+body {
+    font-family: 'Inter', Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--oscuro);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ============================================
+   ENCABEZADO PRINCIPAL
+============================================ */
+
+/* Aplicamos un degradado de azul oscuro a azul claro
+   para conseguir una apariencia profesional. */
+.encabezado {
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(
+        120deg,
+        #0f172a 0%,
+        #1e3a8a 65%,
+        #2563eb 100%
+    );
+
+    color: white;
+    padding: 50px 20px;
+    border-bottom: 4px solid #60a5fa;
+}
+
+/* Creamos un círculo decorativo mediante
+   un pseudoelemento, sin modificar el HTML. */
+.encabezado::after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border: 45px solid rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    right: -40px;
+    top: -100px;
+    pointer-events: none;
+}
+
+/* Personalizamos el título principal. */
+.encabezado h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+}
+
+/* Personalizamos el subtítulo del encabezado. */
+.encabezado p {
+    font-size: 14px;
+    color: #bfdbfe;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+
+/* ============================================
+   CONTENEDOR PRINCIPAL
+============================================ */
+
+/* Limitamos el ancho del contenido y agregamos
+   espacios para mantener una buena distribución. */
+main.container {
+    max-width: 1350px;
+    flex: 1;
+    padding-top: 35px !important;
+    padding-bottom: 40px !important;
+}
+
+
+/* ============================================
+   TARJETAS DEL SISTEMA
+============================================ */
+
+/* Las tarjetas contienen el formulario y la tabla.
+   Agregamos bordes redondeados y sombras suaves. */
+.card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    margin-bottom: 28px !important;
+    animation: aparecer 0.5s ease;
+}
+
+/* Estilo de los encabezados de cada tarjeta. */
+.card-header {
+    background: var(--blanco);
+    color: var(--oscuro);
+    border-bottom: 1px solid var(--borde);
+    padding: 22px 28px;
+}
+
+/* Formato de los títulos de las tarjetas. */
+.card-header h4 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Agregamos una línea azul decorativa
+   delante de cada título. */
+.card-header h4::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 23px;
+    background: var(--primario);
+    border-radius: 5px;
+}
+
+/* Espacio interno de las tarjetas. */
+.card-body {
+    padding: 28px;
+}
+
+
+/* ============================================
+   FORMULARIO DE ESTUDIANTES
+============================================ */
+
+/* Personalizamos las etiquetas de los campos. */
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+/* Diseñamos los campos de entrada del formulario. */
+.form-control {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 13px 15px;
+    font-size: 14px;
+    color: var(--oscuro);
+    transition: all 0.25s ease;
+}
+
+/* Personalizamos el texto de ayuda de los campos. */
+.form-control::placeholder {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+/* Cambiamos el borde cuando el cursor
+   pasa sobre un campo. */
+.form-control:hover {
+    border-color: #94a3b8;
+}
+
+/* Resaltamos el campo cuando el usuario
+   lo selecciona para escribir. */
+.form-control:focus {
+    background: white;
+    border-color: var(--primario);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+    outline: none;
+}
+
+/* Establecemos el espacio vertical entre campos. */
+form .row {
+    row-gap: 22px !important;
+}
+
+
+/* ============================================
+   BOTONES GENERALES
+============================================ */
+
+/* Aplicamos un diseño uniforme a todos los botones. */
+.btn {
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 11px 20px;
+    transition: all 0.2s ease;
+}
+
+/* Efecto de elevación al pasar el cursor. */
+.btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+/* El botón vuelve a su posición al presionarlo. */
+.btn:active {
+    transform: translateY(0);
+}
+
+
+/* ============================================
+   BOTÓN REGISTRAR
+============================================ */
+
+/* Utilizamos un degradado azul para destacar
+   la acción principal del formulario. */
+.btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.20);
+}
+
+/* Cambia el color al pasar el cursor. */
+.btn-primary:hover {
+    background: #1e40af;
+    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.30);
+}
+
+
+/* ============================================
+   BOTÓN CANCELAR
+============================================ */
+
+/* Utilizamos colores neutros para acciones secundarias. */
+.btn-secondary {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+
+/* ============================================
+   BOTÓN ACTUALIZAR LISTA
+============================================ */
+
+/* Personalizamos el botón que vuelve a consultar
+   los estudiantes almacenados en la base de datos. */
+#btnActualizar {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+#btnActualizar:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: white;
+}
+
+
+/* ============================================
+   TABLA DE ESTUDIANTES
+============================================ */
+
+/* Agregamos bordes redondeados al contenedor. */
+.table-responsive {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+/* Modificamos las variables de Bootstrap
+   para personalizar los colores de las filas. */
+.table {
+    margin-bottom: 0;
+    --bs-table-striped-bg: #f8fafc;
+    --bs-table-hover-bg: #eff6ff;
+}
+
+/* Personalizamos los encabezados de las columnas. */
+.table thead th {
+    background: #f1f5f9;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 17px 14px;
+    white-space: nowrap;
+}
+
+/* Aplicamos estilos a las celdas que contienen datos. */
+.table tbody td {
+    font-size: 13px;
+    color: #334155;
+    padding: 17px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* Transición suave del fondo de las filas. */
+.table tbody tr {
+    transition: background 0.2s ease;
+}
+
+/* Destacamos el ID de cada estudiante. */
+.table tbody td:first-child {
+    font-weight: 700;
+    color: #2563eb;
+}
+
+/* Destacamos los nombres de los estudiantes. */
+.table tbody td:nth-child(2) {
+    font-weight: 600;
+}
+
+/* Eliminamos el borde inferior de la última fila. */
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* ============================================
+   BOTONES DE ACCIONES
+============================================ */
+
+/* Flexbox permite colocar los botones
+   Editar y Eliminar uno al lado del otro. */
+.acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Reducimos el tamaño de los botones de la tabla. */
+.acciones .btn {
+    font-size: 12px;
+    padding: 8px 13px;
+    border-radius: 7px;
+}
+
+
+/* ============================================
+   BOTÓN EDITAR
+============================================ */
+
+/* Utilizamos azul para representar la edición. */
+.btn-warning {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+}
+
+.btn-warning:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: white;
+}
+
+
+/* ============================================
+   BOTÓN ELIMINAR
+============================================ */
+
+/* Utilizamos rojo para identificar una acción
+   que elimina información de la base de datos. */
+.btn-danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: white;
+}
+
+
+/* ============================================
+   CONTADOR DE ESTUDIANTES
+============================================ */
+
+/* Diseñamos el indicador que muestra
+   la cantidad total de estudiantes registrados. */
+#totalEstudiantes {
+    display: inline-block;
+    margin-top: 20px;
+    margin-bottom: 0;
+    padding: 9px 15px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8 !important;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* ============================================
+   MENSAJES Y NOTIFICACIONES
+============================================ */
+
+/* Estilo general de las alertas del sistema. */
+.alert {
+    border: none;
+    border-left: 4px solid;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    animation: aparecer 0.3s ease;
+}
+
+/* Verde: operación realizada correctamente. */
+.alert-success {
+    background: #ecfdf5;
+    border-left-color: #059669;
+    color: #047857;
+}
+
+/* Rojo: error durante una operación. */
+.alert-danger {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+    color: #b91c1c;
+}
+
+/* Amarillo: advertencia o datos incorrectos. */
+.alert-warning {
+    background: #fffbeb;
+    border-left-color: #d97706;
+    color: #92400e;
+}
+
+
+/* ============================================
+   PIE DE PÁGINA
+============================================ */
+
+/* Diseñamos el footer con colores institucionales. */
+footer {
+    background: #0f172a;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 25px 15px;
+    margin-top: auto;
+    border-top: 3px solid #2563eb;
+}
+
+
+/* ============================================
+   ANIMACIONES CSS3
+============================================ */
+
+/* Keyframes permite definir una animación.
+   Los elementos aparecen suavemente desde abajo. */
+@keyframes aparecer {
+
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* ============================================
+   BARRA DE DESPLAZAMIENTO
+============================================ */
+
+/* Personalizamos la barra de desplazamiento
+   en navegadores compatibles. */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+
+/* ============================================
+   DISEÑO RESPONSIVO
+============================================ */
+
+/* Media queries permite adaptar la interfaz
+   a celulares, tablets y pantallas pequeñas. */
+@media (max-width: 768px) {
+
+    .encabezado {
+        padding: 30px 15px;
+    }
+
+    .encabezado h1 {
+        font-size: 24px;
+    }
+
+    .encabezado p {
+        font-size: 11px;
+    }
+
+    .card-header {
+        padding: 18px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .card-header h4 {
+        font-size: 16px;
+    }
+
+    .card-body {
+        padding: 18px;
+    }
+
+    /* Colocamos los botones verticalmente
+       para aprovechar el espacio disponible. */
+    .acciones {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .table tbody td {
+        padding: 12px;
+    }
+
+}
+
+
+/* ============================================
+   ACCESIBILIDAD
+============================================ */
+
+/* Desactivamos las animaciones cuando el usuario
+   tiene configurada la reducción de movimiento. */
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+/* FIN DEL CÓDIGO CSS */
