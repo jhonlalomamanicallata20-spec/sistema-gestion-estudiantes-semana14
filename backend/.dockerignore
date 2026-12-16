@@ -1,0 +1,11 @@
+target/
+config/
+.git/
+.vscode/
+.idea/
+.env
+.env.*
+**/application-local.properties
+*.log
+*.sql
+*.bak
