@@ -2,8 +2,12 @@ package com.universidad.estudiantes.controller;
 
 import com.universidad.estudiantes.entity.Estudiante;
 import com.universidad.estudiantes.repository.EstudianteRepository;
+import com.universidad.estudiantes.exception.RecursoNoEncontradoException;
+import com.universidad.estudiantes.exception.RecursoDuplicadoException;
+
 import jakarta.validation.Valid;
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,10 +23,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/estudiantes")
 public class EstudianteController {
 
-  // Repositorio para acceder a la base de datos.
   private final EstudianteRepository repository;
 
-  // Constructor para la inyección de dependencias.
+  // Inyección de dependencias.
   public EstudianteController(EstudianteRepository repository) {
     this.repository = repository;
   }
@@ -32,101 +35,88 @@ public class EstudianteController {
   public ResponseEntity<Estudiante> registrar(
       @Valid @RequestBody Estudiante estudiante) {
 
-    // Verificar si el DNI ya existe.
+    // Comprobar DNI duplicado.
     if (repository.existsByDni(estudiante.getDni())) {
-      return ResponseEntity.status(HttpStatus.CONFLICT).build();
+      throw new RecursoDuplicadoException(
+          "El DNI ya está registrado");
     }
 
-    // Verificar si el correo ya existe.
+    // Comprobar correo duplicado.
     if (repository.existsByCorreo(estudiante.getCorreo())) {
-      return ResponseEntity.status(HttpStatus.CONFLICT).build();
+      throw new RecursoDuplicadoException(
+          "El correo electrónico ya está registrado");
     }
 
-    // Garantiza que se genere un nuevo ID.
     estudiante.setId(null);
 
-    // Guarda el estudiante en la base de datos.
     Estudiante guardado = repository.save(estudiante);
 
-    // Devuelve HTTP 201 (Created).
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(guardado);
   }
 
-  // GET: Listar todos los estudiantes registrados.
+  // GET: Listar todos los estudiantes.
   @GetMapping
   public List<Estudiante> listar() {
     return repository.findAll();
   }
 
-  // GET: Buscar un estudiante mediante su ID.
+  // GET: Buscar un estudiante por ID.
   @GetMapping("/{id}")
   public ResponseEntity<Estudiante> buscarPorId(
       @PathVariable Long id) {
 
-    // Devuelve 200 si existe o 404 si no existe.
-    return repository.findById(id)
-        .map(ResponseEntity::ok)
-        .orElse(ResponseEntity.notFound().build());
+    Estudiante estudiante = repository.findById(id)
+        .orElseThrow(() -> new RecursoNoEncontradoException(
+            "No se encontró el estudiante con ID: " + id));
+
+    return ResponseEntity.ok(estudiante);
   }
 
-  // PUT: Actualizar los datos de un estudiante.
+  // PUT: Actualizar un estudiante.
   @PutMapping("/{id}")
   public ResponseEntity<Estudiante> actualizar(
       @PathVariable Long id,
       @Valid @RequestBody Estudiante datos) {
 
-    // Buscar el estudiante que se desea actualizar.
-    return repository.findById(id)
-        .map(estudiante -> {
+    // Verificar que el estudiante exista.
+    Estudiante estudiante = repository.findById(id)
+        .orElseThrow(() -> new RecursoNoEncontradoException(
+            "No se encontró el estudiante con ID: " + id));
 
-          // Verificar DNI duplicado en otro estudiante.
-          if (repository.existsByDniAndIdNot(
-              datos.getDni(), id)) {
+    // Verificar DNI duplicado en otro estudiante.
+    if (repository.existsByDniAndIdNot(datos.getDni(), id)) {
+      throw new RecursoDuplicadoException(
+          "El DNI ya pertenece a otro estudiante");
+    }
 
-            return ResponseEntity.status(
-                HttpStatus.CONFLICT)
-                .<Estudiante>build();
-          }
+    // Verificar correo duplicado en otro estudiante.
+    if (repository.existsByCorreoAndIdNot(datos.getCorreo(), id)) {
+      throw new RecursoDuplicadoException(
+          "El correo electrónico ya pertenece a otro estudiante");
+    }
 
-          // Verificar correo duplicado en otro estudiante.
-          if (repository.existsByCorreoAndIdNot(
-              datos.getCorreo(), id)) {
+    // Actualizar los datos.
+    estudiante.setNombres(datos.getNombres());
+    estudiante.setApellidos(datos.getApellidos());
+    estudiante.setDni(datos.getDni());
+    estudiante.setCorreo(datos.getCorreo());
+    estudiante.setCarrera(datos.getCarrera());
 
-            return ResponseEntity.status(
-                HttpStatus.CONFLICT)
-                .<Estudiante>build();
-          }
-
-          // Actualizar los campos del estudiante.
-          estudiante.setNombres(datos.getNombres());
-          estudiante.setApellidos(datos.getApellidos());
-          estudiante.setDni(datos.getDni());
-          estudiante.setCorreo(datos.getCorreo());
-          estudiante.setCarrera(datos.getCarrera());
-
-          // Guardar los cambios y devolver HTTP 200.
-          return ResponseEntity.ok(
-              repository.save(estudiante));
-
-        })
-        .orElse(ResponseEntity.notFound().build());
+    return ResponseEntity.ok(repository.save(estudiante));
   }
 
-  // DELETE: Eliminar un estudiante mediante su ID.
+  // DELETE: Eliminar un estudiante.
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> eliminar(
       @PathVariable Long id) {
 
-    // Comprueba si el estudiante existe.
-    if (!repository.existsById(id)) {
-      return ResponseEntity.notFound().build();
-    }
+    Estudiante estudiante = repository.findById(id)
+        .orElseThrow(() -> new RecursoNoEncontradoException(
+            "No se encontró el estudiante con ID: " + id));
 
-    // Elimina el registro de la base de datos.
-    repository.deleteById(id);
+    repository.delete(estudiante);
 
-    // Devuelve HTTP 204 (No Content).
     return ResponseEntity.noContent().build();
   }
 }
