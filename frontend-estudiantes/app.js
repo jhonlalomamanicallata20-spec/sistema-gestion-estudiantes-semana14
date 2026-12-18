@@ -1,8 +1,8 @@
 
- // ============================================
- // SISTEMA DE GESTIÓN DE ESTUDIANTES
- // SEMANA 14 - GIT Y DESPLIEGUE EN LA NUBE
- // ============================================
+// ============================================
+// SISTEMA DE GESTIÓN DE ESTUDIANTES
+// SEMANA 16 - CALIDAD, SEGURIDAD Y ESTÁNDARES
+// ============================================
 
 
 // ============================================
@@ -17,35 +17,248 @@ const API_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
     : "https://backend-estudiantes-semana14.onrender.com/api/estudiantes";
 
 
-// Obtenemos los elementos HTML mediante sus identificadores.
+// Obtenemos los elementos principales del HTML.
 
 const formulario = document.getElementById("formEstudiante");
 const tabla = document.getElementById("tablaEstudiantes");
+const botonGuardar = document.getElementById("btnGuardar");
 
 
-// Cargamos los estudiantes cuando termina de cargar la página.
+// Cargamos los estudiantes al iniciar la página.
 
 document.addEventListener("DOMContentLoaded", listarEstudiantes);
 
 
 // ============================================
-// FUNCIÓN PARA MOSTRAR MENSAJES
+// FUNCIÓN PARA MOSTRAR MENSAJES SEGUROS
 // ============================================
 
 function mostrarMensaje(texto, tipo) {
 
-    // Creamos dinámicamente un elemento div.
+    // Creamos una alerta de Bootstrap.
+
     const alerta = document.createElement("div");
 
-    // Aplicamos las clases de alertas de Bootstrap.
-    // success: éxito, danger: error, warning: advertencia.
     alerta.className = `alert alert-${tipo}`;
 
-    // Insertamos el mensaje como texto seguro.
+    // Conservamos los saltos de línea de los mensajes.
+
+    alerta.style.whiteSpace = "pre-line";
+
+    // textContent evita interpretar código HTML malicioso.
+
     alerta.textContent = texto;
 
     // Reemplazamos la notificación anterior.
+
     document.getElementById("mensaje").replaceChildren(alerta);
+
+}
+
+
+// ============================================
+// FUNCIÓN PARA VALIDAR LOS DATOS
+// ============================================
+
+function validarEstudiante(estudiante) {
+
+    const errores = [];
+
+
+    // Validación de nombres.
+
+    if (!estudiante.nombres) {
+
+        errores.push("Los nombres son obligatorios.");
+
+    } else if (
+        estudiante.nombres.length < 2 ||
+        estudiante.nombres.length > 60
+    ) {
+
+        errores.push(
+            "Los nombres deben tener entre 2 y 60 caracteres."
+        );
+
+    }
+
+
+    // Validación de apellidos.
+
+    if (!estudiante.apellidos) {
+
+        errores.push("Los apellidos son obligatorios.");
+
+    } else if (
+        estudiante.apellidos.length < 2 ||
+        estudiante.apellidos.length > 60
+    ) {
+
+        errores.push(
+            "Los apellidos deben tener entre 2 y 60 caracteres."
+        );
+
+    }
+
+
+    // Validación del DNI.
+
+    if (!/^[0-9]{8}$/.test(estudiante.dni)) {
+
+        errores.push(
+            "El DNI debe contener exactamente 8 dígitos."
+        );
+
+    }
+
+
+    // Validación del correo electrónico.
+
+    if (!estudiante.correo) {
+
+        errores.push("El correo electrónico es obligatorio.");
+
+    } else if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(estudiante.correo)
+    ) {
+
+        errores.push("El correo electrónico no es válido.");
+
+    } else if (estudiante.correo.length > 150) {
+
+        errores.push(
+            "El correo no debe superar los 150 caracteres."
+        );
+
+    }
+
+
+    // Validación de la carrera.
+
+    if (!estudiante.carrera) {
+
+        errores.push("La carrera es obligatoria.");
+
+    } else if (estudiante.carrera.length > 100) {
+
+        errores.push(
+            "La carrera no debe superar los 100 caracteres."
+        );
+
+    }
+
+
+    // Devolvemos todos los errores encontrados.
+
+    return errores;
+
+}
+
+
+// ============================================
+// FUNCIÓN PARA PROCESAR ERRORES DE LA API
+// ============================================
+
+async function obtenerMensajeError(respuesta) {
+
+    // Mensaje alternativo según el código HTTP.
+
+    const mensajes = {
+
+        400: "Los datos enviados no son válidos.",
+
+        404: "El estudiante solicitado no existe.",
+
+        409: "El DNI o correo electrónico ya está registrado.",
+
+        500: "Ocurrió un error interno en el servidor."
+
+    };
+
+
+    let mensaje = mensajes[respuesta.status]
+        || `Ocurrió un error HTTP ${respuesta.status}.`;
+
+
+    try {
+
+        // Intentamos leer el JSON personalizado de Spring Boot.
+
+        const error = await respuesta.json();
+
+
+        // Obtenemos el mensaje principal.
+
+        if (typeof error.mensaje === "string" && error.mensaje) {
+
+            mensaje = error.mensaje;
+
+        }
+
+
+        // Obtenemos los errores específicos de cada campo.
+
+        if (
+            error.detalles &&
+            typeof error.detalles === "object"
+        ) {
+
+            const detalles = Object.values(error.detalles)
+                .filter(detalle => typeof detalle === "string");
+
+
+            if (detalles.length > 0) {
+
+                mensaje += "\n\n" + detalles
+                    .map(detalle => "• " + detalle)
+                    .join("\n");
+
+            }
+
+        }
+
+    } catch {
+
+        // Si la respuesta no contiene JSON válido,
+        // conservamos el mensaje alternativo.
+
+    }
+
+
+    return mensaje;
+
+}
+
+
+// ============================================
+// FUNCIÓN PARA CONTROLAR ERRORES DE CONEXIÓN
+// ============================================
+
+function manejarError(error) {
+
+    if (error instanceof TypeError) {
+
+        mostrarMensaje(
+
+            "No se pudo establecer conexión con el servidor. " +
+            "Verifique que el backend esté funcionando " +
+            "y que exista conexión a la red.",
+
+            "danger"
+
+        );
+
+    } else {
+
+        mostrarMensaje(
+
+            error.message || "Ocurrió un error inesperado.",
+
+            "danger"
+
+        );
+
+    }
 
 }
 
@@ -58,51 +271,84 @@ async function listarEstudiantes() {
 
     try {
 
-        // Realizamos una petición GET al backend.
+        // Consultamos la API REST.
+
         const respuesta = await fetch(API_URL);
 
-        // Verificamos que la respuesta sea exitosa.
+
+        // Procesamos los errores HTTP.
+
         if (!respuesta.ok) {
-            throw new Error("No se pudo consultar la API");
+
+            throw new Error(
+                await obtenerMensajeError(respuesta)
+            );
+
         }
 
+
         // Convertimos la respuesta JSON.
+
         const estudiantes = await respuesta.json();
 
-        // Limpiamos la tabla para evitar registros duplicados.
+
+        // Verificamos que la respuesta sea una lista.
+
+        if (!Array.isArray(estudiantes)) {
+
+            throw new Error(
+                "El servidor devolvió una respuesta inesperada."
+            );
+
+        }
+
+
+        // Limpiamos la tabla de forma segura.
+
         tabla.replaceChildren();
 
+
         // Recorremos todos los estudiantes.
+
         estudiantes.forEach(estudiante => {
 
-            // Creamos una fila HTML.
             const fila = document.createElement("tr");
 
+
             // Organizamos los datos del estudiante.
+
             const datos = [
 
                 estudiante.id,
+
                 estudiante.nombres,
+
                 estudiante.apellidos,
+
                 estudiante.dni,
+
                 estudiante.correo,
+
                 estudiante.carrera || "Sin especificar"
 
             ];
 
-            // Creamos las celdas de la tabla.
+
+            // Creamos las celdas utilizando textContent.
+
             datos.forEach(dato => {
 
                 const celda = document.createElement("td");
 
-                // Insertamos texto de forma segura.
-                celda.textContent = dato;
+                celda.textContent = dato ?? "";
 
                 fila.appendChild(celda);
 
             });
 
+
             // Creamos la columna de acciones.
+
             const acciones = document.createElement("td");
 
             acciones.className = "acciones";
@@ -120,7 +366,11 @@ async function listarEstudiantes() {
 
             editar.textContent = "Editar";
 
-            editar.onclick = () => editarEstudiante(estudiante.id);
+            editar.addEventListener("click", () => {
+
+                editarEstudiante(estudiante.id);
+
+            });
 
 
             // ====================================
@@ -135,32 +385,43 @@ async function listarEstudiantes() {
 
             eliminar.textContent = "Eliminar";
 
-            eliminar.onclick = () => eliminarEstudiante(estudiante.id);
+            eliminar.addEventListener("click", () => {
+
+                eliminarEstudiante(estudiante.id);
+
+            });
 
 
-            // Agregamos los botones a la columna.
+            // Agregamos los botones a la tabla.
+
             acciones.append(editar, eliminar);
 
-            // Agregamos la columna a la fila.
             fila.appendChild(acciones);
 
-            // Agregamos la fila a la tabla.
             tabla.appendChild(fila);
 
         });
 
 
-        // Mostramos un mensaje si no existen estudiantes.
+        // ====================================
+        // TABLA SIN REGISTROS
+        // ====================================
 
         if (estudiantes.length === 0) {
 
-            tabla.innerHTML = `
-                <tr>
-                    <td colspan="7" class="text-center">
-                        No hay estudiantes registrados.
-                    </td>
-                </tr>
-            `;
+            const fila = document.createElement("tr");
+
+            const celda = document.createElement("td");
+
+            celda.colSpan = 7;
+
+            celda.className = "text-center";
+
+            celda.textContent = "No hay estudiantes registrados.";
+
+            fila.appendChild(celda);
+
+            tabla.appendChild(fila);
 
         }
 
@@ -173,14 +434,7 @@ async function listarEstudiantes() {
 
     } catch (error) {
 
-        // Capturamos errores de conexión.
-
-        mostrarMensaje(
-            "Error de conexión con el servidor: " + error.message,
-            "danger"
-        );
-
-        console.error("Error al listar estudiantes:", error);
+        manejarError(error);
 
     }
 
@@ -188,19 +442,31 @@ async function listarEstudiantes() {
 
 
 // ============================================
-// POST Y PUT: REGISTRAR O ACTUALIZAR ESTUDIANTES
+// POST Y PUT: REGISTRAR O ACTUALIZAR
 // ============================================
 
 formulario.addEventListener("submit", async function(evento) {
 
     // Evitamos que el navegador recargue la página.
+
     evento.preventDefault();
 
+
+    // Evitamos envíos repetidos.
+
+    if (botonGuardar.disabled) {
+
+        return;
+
+    }
+
+
     // Obtenemos el ID oculto del formulario.
+
     const id = document.getElementById("id").value;
 
 
-    // Capturamos los datos ingresados por el usuario.
+    // Capturamos los datos y eliminamos espacios externos.
 
     const estudiante = {
 
@@ -212,7 +478,7 @@ formulario.addEventListener("submit", async function(evento) {
 
         correo: document.getElementById("correo").value.trim(),
 
-        carrera: document.getElementById("carrera").value.trim() || null
+        carrera: document.getElementById("carrera").value.trim()
 
     };
 
@@ -221,41 +487,20 @@ formulario.addEventListener("submit", async function(evento) {
     // VALIDACIÓN DE DATOS
     // ====================================
 
-    // Validamos los nombres y apellidos.
-
-    if (!estudiante.nombres || !estudiante.apellidos) {
-
-        mostrarMensaje(
-            "Complete los nombres y apellidos.",
-            "warning"
-        );
-
-        return;
-
-    }
+    const errores = validarEstudiante(estudiante);
 
 
-    // Validamos que el DNI tenga exactamente 8 dígitos.
+    // Si existen errores, no enviamos la petición.
 
-    if (!/^[0-9]{8}$/.test(estudiante.dni)) {
+    if (errores.length > 0) {
 
         mostrarMensaje(
-            "El DNI debe contener 8 dígitos.",
+
+            "Corrija los siguientes datos:\n\n" +
+            errores.map(error => "• " + error).join("\n"),
+
             "warning"
-        );
 
-        return;
-
-    }
-
-
-    // Validamos el correo electrónico.
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(estudiante.correo)) {
-
-        mostrarMensaje(
-            "Ingrese un correo electrónico válido.",
-            "warning"
         );
 
         return;
@@ -267,62 +512,53 @@ formulario.addEventListener("submit", async function(evento) {
     // SELECCIÓN DEL MÉTODO HTTP
     // ====================================
 
-    // PUT: actualizar un estudiante existente.
-    // POST: registrar un nuevo estudiante.
-
     const metodo = id ? "PUT" : "POST";
-
-
-    // Construimos la URL según la operación.
 
     const url = id ? `${API_URL}/${id}` : API_URL;
 
 
-    // Obtenemos el botón principal del formulario.
+    // Deshabilitamos el botón durante la petición.
 
-    const boton = document.getElementById("btnGuardar");
-
-    // Deshabilitamos el botón para evitar envíos repetidos.
-
-    boton.disabled = true;
+    botonGuardar.disabled = true;
 
 
     try {
 
-        // Enviamos los datos al backend mediante Fetch.
+        // Enviamos los datos al backend.
 
         const respuesta = await fetch(url, {
 
             method: metodo,
 
             headers: {
-                "Content-Type": "application/json"
-            },
 
-            // Convertimos el objeto a formato JSON.
+                "Content-Type": "application/json"
+
+            },
 
             body: JSON.stringify(estudiante)
 
         });
 
 
-        // Verificamos la respuesta del servidor.
+        // Procesamos los errores personalizados.
 
         if (!respuesta.ok) {
 
             throw new Error(
-                `Error HTTP ${respuesta.status}. Verifique los datos, el DNI y el correo.`
+                await obtenerMensajeError(respuesta)
             );
 
         }
 
 
-        // Mostramos el mensaje correspondiente.
+        // Mostramos el mensaje de éxito.
 
         mostrarMensaje(
 
-            id ? "Estudiante actualizado correctamente."
-               : "Estudiante registrado correctamente.",
+            id
+                ? "Estudiante actualizado correctamente."
+                : "Estudiante registrado correctamente.",
 
             "success"
 
@@ -341,16 +577,14 @@ formulario.addEventListener("submit", async function(evento) {
 
     } catch (error) {
 
-        mostrarMensaje(error.message, "danger");
-
-        console.error("Error al guardar estudiante:", error);
+        manejarError(error);
 
 
     } finally {
 
         // Habilitamos nuevamente el botón.
 
-        boton.disabled = false;
+        botonGuardar.disabled = false;
 
     }
 
@@ -363,6 +597,13 @@ formulario.addEventListener("submit", async function(evento) {
 
 async function editarEstudiante(id) {
 
+    if (botonGuardar.disabled) {
+
+        return;
+
+    }
+
+
     try {
 
         // Consultamos un estudiante específico.
@@ -370,16 +611,16 @@ async function editarEstudiante(id) {
         const respuesta = await fetch(`${API_URL}/${id}`);
 
 
-        // Verificamos que el estudiante exista.
+        // Procesamos el error 404 u otros errores HTTP.
 
         if (!respuesta.ok) {
 
-            throw new Error("Estudiante no encontrado");
+            throw new Error(
+                await obtenerMensajeError(respuesta)
+            );
 
         }
 
-
-        // Convertimos la respuesta JSON.
 
         const estudiante = await respuesta.json();
 
@@ -405,16 +646,17 @@ async function editarEstudiante(id) {
             estudiante.carrera || "";
 
 
-        // Cambiamos el título al modo edición.
+        // Cambiamos el formulario al modo edición.
 
         document.getElementById("tituloFormulario").textContent =
             "Editar estudiante";
 
+        botonGuardar.textContent = "Guardar cambios";
 
-        // Cambiamos el texto del botón principal.
 
-        document.getElementById("btnGuardar").textContent =
-            "Guardar cambios";
+        // Eliminamos notificaciones anteriores.
+
+        document.getElementById("mensaje").replaceChildren();
 
 
         // Desplazamos la página hacia el formulario.
@@ -430,9 +672,7 @@ async function editarEstudiante(id) {
 
     } catch (error) {
 
-        mostrarMensaje(error.message, "danger");
-
-        console.error("Error al editar estudiante:", error);
+        manejarError(error);
 
     }
 
@@ -445,14 +685,21 @@ async function editarEstudiante(id) {
 
 async function eliminarEstudiante(id) {
 
-    // Solicitamos confirmación antes de eliminar.
+    if (botonGuardar.disabled) {
+
+        return;
+
+    }
+
+
+    // Solicitamos confirmación al usuario.
 
     const confirmar = confirm(
+
         "¿Está seguro de eliminar este estudiante?"
+
     );
 
-
-    // Si el usuario cancela, detenemos la operación.
 
     if (!confirmar) {
 
@@ -463,7 +710,7 @@ async function eliminarEstudiante(id) {
 
     try {
 
-        // Enviamos una petición DELETE al backend.
+        // Enviamos una petición DELETE.
 
         const respuesta = await fetch(`${API_URL}/${id}`, {
 
@@ -472,11 +719,13 @@ async function eliminarEstudiante(id) {
         });
 
 
-        // Verificamos que la eliminación sea exitosa.
+        // Procesamos los errores de la API.
 
         if (!respuesta.ok) {
 
-            throw new Error("No se pudo eliminar al estudiante");
+            throw new Error(
+                await obtenerMensajeError(respuesta)
+            );
 
         }
 
@@ -502,16 +751,14 @@ async function eliminarEstudiante(id) {
         );
 
 
-        // Actualizamos la lista de estudiantes.
+        // Actualizamos la lista.
 
         await listarEstudiantes();
 
 
     } catch (error) {
 
-        mostrarMensaje(error.message, "danger");
-
-        console.error("Error al eliminar estudiante:", error);
+        manejarError(error);
 
     }
 
@@ -529,7 +776,7 @@ function limpiarFormulario() {
     formulario.reset();
 
 
-    // Eliminamos el ID del estudiante seleccionado.
+    // Eliminamos el ID seleccionado.
 
     document.getElementById("id").value = "";
 
@@ -540,10 +787,9 @@ function limpiarFormulario() {
         "Registrar estudiante";
 
 
-    // Restauramos el texto del botón principal.
+    // Restauramos el texto del botón.
 
-    document.getElementById("btnGuardar").textContent =
-        "Registrar estudiante";
+    botonGuardar.textContent = "Registrar estudiante";
 
 }
 
@@ -555,7 +801,19 @@ function limpiarFormulario() {
 // Botón Cancelar.
 
 document.getElementById("btnCancelar")
-    .addEventListener("click", limpiarFormulario);
+    .addEventListener("click", () => {
+
+        if (botonGuardar.disabled) {
+
+            return;
+
+        }
+
+        limpiarFormulario();
+
+        document.getElementById("mensaje").replaceChildren();
+
+    });
 
 
 // Botón Actualizar lista.
